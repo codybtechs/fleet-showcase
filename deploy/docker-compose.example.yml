@@ -1,0 +1,73 @@
+# fleet server stack: STRUCTURE ONLY.
+# Shows how the services fit together, what each one is allowed to reach,
+# and the hardening applied. Service images are private; this file does not
+# run on its own. All values are placeholders.
+
+services:
+  broker:                                   # MQTT broker (Eclipse Mosquitto)
+    image: eclipse-mosquitto:<pinned-version-or-digest>
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    ports:
+      - "<public-mqtt-port>:1883"           # the only port routers connect to (outbound from the router)
+    volumes:
+      - ./mosquitto/config:/mosquitto/config   # mosquitto.conf, password file, ACL
+      - broker-data:/mosquitto/data            # persistence for queued QoS 1 messages
+
+  db:                                       # PostgreSQL + TimescaleDB
+    image: timescale/timescaledb:<pinned-version>
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    environment:
+      POSTGRES_DB: fleet
+      POSTGRES_USER: fleet
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      INGEST_DB_PASSWORD: ${DB_INGEST_PASSWORD}   # used by init scripts to create the ingest role
+      BRAIN_DB_PASSWORD: ${BRAIN_DB_PASSWORD}     # used by init scripts to create the read-only role
+      TIMESCALEDB_TELEMETRY: "off"
+    ports:
+      - "127.0.0.1:<db-port>:5432"          # localhost only
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # schema + per-service roles (private)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fleet -d fleet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ingest:                                   # MQTT -> TimescaleDB (insert/update role only)
+    image: fleet-ingest:<private>
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      MQTT_USER: ingest
+      MQTT_PASS: ${MQTT_INGEST_PASS}
+      DB_DSN: postgresql://ingest:${DB_INGEST_PASSWORD}@db:5432/fleet
+    depends_on:
+      broker:
+        condition: service_started
+      db:
+        condition: service_healthy
+
+  brain:                                    # diagnostics API (read-only role)
+    image: fleet-brain:<private>
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      DB_DSN: postgresql://brain:${BRAIN_DB_PASSWORD}@db:5432/fleet
+    ports:
+      - "127.0.0.1:<api-port>:8000"         # localhost only until API auth ships
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  broker-data:
+  db-data:

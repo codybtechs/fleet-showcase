@@ -1,0 +1,72 @@
+{
+  "_note": "Synthetic example of the health card the diagnostics API returns. All identifiers and values are made up. Trimmed to 3 of 6 devices.",
+  "router": {
+    "id": "02a1b2c3d4e5",
+    "model": "Cudy WR3000H v1",
+    "firmware": "OpenWrt 25.12",
+    "status": "online",
+    "last_seen": "2026-11-30T18:04:00Z",
+    "seconds_since_report": 41
+  },
+  "snapshot_ts": "2026-11-30T18:04:00Z",
+  "summary": "Internet connection is healthy. 2 device(s) have Wi-Fi issues: Living-Room-TV, Unknown Espressif device. Likely device placement or range, not the internet.",
+  "connectivity": {
+    "verdict": "healthy",
+    "severity": "ok",
+    "summary": "Connection healthy - ISP gateway 4 ms, Cloudflare 18 ms, Google 21 ms."
+  },
+  "wifi": {
+    "device_count": 6,
+    "issue_count": 2,
+    "devices": [
+      {
+        "name": "Living-Room-TV",
+        "mac": "02:00:00:00:00:11",
+        "name_source": "hostname",
+        "band": "2.4 GHz",
+        "ssid": "HomeNet",
+        "signal_dbm": -83,
+        "quality": "very_weak",
+        "tx_rate_mbps": 6.5,
+        "active": true,
+        "severity": "critical",
+        "issues": [
+          "very weak signal - device is at the edge of Wi-Fi range",
+          "slow Wi-Fi link (7 Mbps)"
+        ],
+        "summary": "Living-Room-TV on 2.4 GHz (HomeNet, -83 dBm): very weak signal - device is at the edge of Wi-Fi range; slow Wi-Fi link (7 Mbps)"
+      },
+      {
+        "name": "Unknown Espressif device",
+        "mac": "02:00:00:00:00:22",
+        "vendor": "Espressif Inc.",
+        "name_source": "vendor",
+        "band": "2.4 GHz",
+        "ssid": "HomeNet",
+        "signal_dbm": -74,
+        "quality": "weak",
+        "active": false,
+        "severity": "warning",
+        "issues": [
+          "weak signal - likely distance or walls between device and router"
+        ],
+        "summary": "Unknown Espressif device on 2.4 GHz (HomeNet, -74 dBm): weak signal - likely distance or walls between device and router"
+      },
+      {
+        "name": "Private-address device (likely phone/tablet)",
+        "mac": "02:00:00:00:00:33",
+        "private_mac": true,
+        "name_source": "private_mac",
+        "band": "5 GHz",
+        "ssid": "HomeNet",
+        "signal_dbm": -52,
+        "quality": "good",
+        "tx_rate_mbps": 866.7,
+        "active": true,
+        "severity": "ok",
+        "issues": [],
+        "summary": "Private-address device (likely phone/tablet) on 5 GHz (HomeNet): good signal (-52 dBm)"
+      }
+    ]
+  }
+}

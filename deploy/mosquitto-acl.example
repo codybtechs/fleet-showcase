@@ -1,0 +1,8 @@
+# Broker ACL: least privilege per client.
+# Routers may only publish telemetry; the ingest service may only read it.
+
+user agent
+topic write fleet/v1/+/telemetry
+
+user ingest
+topic read fleet/v1/#
