@@ -1,4 +1,4 @@
-# fleet
+﻿# fleet
 
 **Remote diagnostics for ISP-deployed OpenWrt routers.**
 
@@ -111,12 +111,9 @@ A health card for a synthetic router, trimmed: [docs/sample-health-card.json](do
 
 ## Screenshots
 
-_Coming soon._ Dashboard screenshots will go in [docs/screenshots/](docs/screenshots/).
-
-<!--
 ![Router list and health card](docs/screenshots/dashboard.png)
-![Device table, worst-first](docs/screenshots/devices.png)
--->
+
+_Running live on my home router. Device names, MAC addresses and the Wi-Fi name are masked._
 
 ## Deployment shape
 
